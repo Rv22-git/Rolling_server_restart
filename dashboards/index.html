@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIOps Rolling Restart Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .control-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 101, 101, 0.4);
+        }
+
+        .btn-disabled {
+            background: #ccc;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .btn-disabled:hover {
+            background: #ccc;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1000px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .server-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .server-item {
+            background: #f7fafc;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .server-item.failed {
+            border-left-color: #f56565;
+            background: #fff5f5;
+        }
+
+        .server-item.active {
+            border-left-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .server-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .server-status {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 3px;
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .server-status.healthy {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .server-status.unhealthy {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .server-status.offline {
+            background: #cbd5e0;
+            color: #1a202c;
+        }
+
+        .metrics-display {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .select-server {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .history-item {
+            background: #f7fafc;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            font-size: 12px;
+        }
+
+        .history-item .timestamp {
+            color: #718096;
+            font-size: 11px;
+        }
+
+        .history-item .status {
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .history-item .status.success {
+            color: #22863a;
+        }
+
+        .history-item .status.failed {
+            color: #cb2431;
+        }
+
+        .log-display {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #a0aec0;
+            padding: 20px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: blink 1.4s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #48bb78;
+        }
+
+        .alert.warning {
+            background: #feebc8;
+            color: #7c2d12;
+            border-left: 4px solid #ed8936;
+        }
+
+        .alert.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border-left: 4px solid #f56565;
+        }
+
+        .instructions {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 AIOps Rolling Restart Dashboard</h1>
+            <p class="subtitle">Monitor and control real-time server health, load balancer status, and automated restart workflows</p>
+        </header>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="control-panel">
+            <h2>Control Panel</h2>
+            <div class="controls">
+                <button class="btn-primary" onclick="startServers()">Start Fake Servers</button>
+                <button class="btn-primary" onclick="startAIOps()">Start AIOps System</button>
+                <button class="btn-danger" onclick="stopServers()">Stop Fake Servers</button>
+            </div>
+
+            <div class="metrics">
+                <div class="metric-card">
+                    <div class="metric-label">Servers Started</div>
+                    <div class="metric-value" id="servers-started">No</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">AIOps Running</div>
+                    <div class="metric-value" id="aiops-running">No</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Active Servers</div>
+                    <div class="metric-value" id="active-count">0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Unhealthy Servers</div>
+                    <div class="metric-value" id="unhealthy-count">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            <div class="panel">
+                <h2>📊 Load Balancer Status</h2>
+                <div class="server-list" id="active-servers">
+                    <div class="empty-state">No active servers</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>⚠️ Unhealthy / Failed Servers</h2>
+                <div class="server-list" id="failed-servers">
+                    <div class="empty-state">No unhealthy servers</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            <div class="panel">
+                <h2>📈 Live Server Metrics</h2>
+                <select class="select-server" id="server-select" onchange="loadServerMetrics()">
+                    <option value="">Select a server...</option>
+                </select>
+                <div class="metrics-display" id="metrics-display">
+                    <div class="empty-state">Select a server to view metrics</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>📜 Restart History</h2>
+                <div class="server-list" id="history-list" style="max-height: 500px;">
+                    <div class="empty-state">No restart history yet</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel full-width">
+            <h2>📋 Agent and Log History</h2>
+            <div class="log-display" id="log-display">
+                <div class="empty-state">No logs yet</div>
+            </div>
+        </div>
+
+        <div class="panel full-width">
+            <h2>📖 Demo Instructions</h2>
+            <div class="instructions">
+                <ol>
+                    <li>Press <strong>Start Fake Servers</strong> first to launch all 20 servers.</li>
+                    <li>Then press <strong>Start AIOps System</strong> to begin traffic generation, anomaly injection, and the restart workflow.</li>
+                    <li>The dashboard updates automatically every 2 seconds and displays:</li>
+                    <ul>
+                        <li>Active servers in the load balancer</li>
+                        <li>Unhealthy/failed servers requiring restart</li>
+                        <li>Live metrics for any selected server</li>
+                        <li>Restart history and agent actions</li>
+                        <li>Real-time logs from the AIOps system</li>
+                    </ul>
+                    <li>When a failure is injected, the affected server leaves the active list and appears in unhealthy servers.</li>
+                    <li>After restart completes, the server returns to the active list and metrics stabilize.</li>
+                    <li>Press <strong>Stop Fake Servers</strong> to cleanly shut down all servers.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let autoRefreshInterval = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            populateServerSelect();
+            startAutoRefresh();
+        });
+
+        function showAlert(message, type = 'success') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert show ${type}`;
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 3000);
+        }
+
+        async function startServers() {
+            try {
+                const response = await fetch(`${API_BASE}/servers/start`, { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showAlert('Fake servers started successfully', 'success');
+                    refreshDashboard();
+                } else {
+                    showAlert('Failed to start servers: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Error starting servers: ' + error.message, 'error');
+            }
+        }
+
+        async function startAIOps() {
+            try {
+                const response = await fetch(`${API_BASE}/aiops/start`, { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showAlert('AIOps system started successfully', 'success');
+                    refreshDashboard();
+                } else {
+                    showAlert('Failed to start AIOps: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Error starting AIOps: ' + error.message, 'error');
+            }
+        }
+
+        async function stopServers() {
+            try {
+                const response = await fetch(`${API_BASE}/servers/stop`, { method: 'POST' });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showAlert('Fake servers stopped successfully', 'success');
+                    refreshDashboard();
+                } else {
+                    showAlert('Failed to stop servers: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Error stopping servers: ' + error.message, 'error');
+            }
+        }
+
+        async function refreshDashboard() {
+            try {
+                const statusResponse = await fetch(`${API_BASE}/status`);
+                const status = await statusResponse.json();
+                
+                document.getElementById('servers-started').textContent = status.servers_started ? 'Yes' : 'No';
+                document.getElementById('aiops-running').textContent = status.aiops_running ? 'Yes' : 'No';
+                document.getElementById('active-count').textContent = status.active_servers_count;
+                document.getElementById('unhealthy-count').textContent = status.unhealthy_servers_count;
+
+                // Load active servers
+                const activeServersHtml = status.active_servers.length > 0
+                    ? status.active_servers.map(s => `
+                        <div class="server-item active">
+                            <div class="server-name">${s.id}</div>
+                            <div class="server-status healthy">Healthy</div>
+                        </div>
+                    `).join('')
+                    : '<div class="empty-state">No active servers</div>';
+                document.getElementById('active-servers').innerHTML = activeServersHtml;
+
+                // Load unhealthy servers
+                const failedServersHtml = status.unhealthy_servers.length > 0
+                    ? status.unhealthy_servers.map(s => `
+                        <div class="server-item failed">
+                            <div class="server-name">${s.id}</div>
+                            <div class="server-status unhealthy">${s.health.status}</div>
+                        </div>
+                    `).join('')
+                    : '<div class="empty-state">No unhealthy servers</div>';
+                document.getElementById('failed-servers').innerHTML = failedServersHtml;
+
+                // Load restart history
+                const historyHtml = status.history.length > 0
+                    ? status.history.slice().reverse().slice(0, 20).map(h => `
+                        <div class="history-item">
+                            <div class="timestamp">${new Date(h.timestamp * 1000).toLocaleString()}</div>
+                            <div><strong>${h.server}</strong></div>
+                            <div class="status ${h.success ? 'success' : 'failed'}">
+                                ${h.success ? '✓ Restart Successful' : '✗ Restart Failed'}
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<div class="empty-state">No restart history yet</div>';
+                document.getElementById('history-list').innerHTML = historyHtml;
+
+                // Load logs
+                const logsHtml = status.logs.length > 0
+                    ? status.logs.slice(-30).join('\n')
+                    : 'No logs yet';
+                document.getElementById('log-display').textContent = logsHtml;
+
+                // Populate server select if empty
+                if (document.getElementById('server-select').options.length === 1) {
+                    populateServerSelect();
+                }
+            } catch (error) {
+                console.error('Error refreshing dashboard:', error);
+            }
+        }
+
+        async function populateServerSelect() {
+            try {
+                const response = await fetch(`${API_BASE}/servers/list`);
+                const data = await response.json();
+                const select = document.getElementById('server-select');
+                const currentValue = select.value;
+                
+                data.servers.forEach(server => {
+                    if (!Array.from(select.options).some(o => o.value === server.id)) {
+                        const option = document.createElement('option');
+                        option.value = server.id;
+                        option.textContent = server.id;
+                        select.appendChild(option);
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading servers:', error);
+            }
+        }
+
+        async function loadServerMetrics() {
+            const serverId = document.getElementById('server-select').value;
+            if (!serverId) {
+                document.getElementById('metrics-display').innerHTML = '<div class="empty-state">Select a server to view metrics</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/servers/${serverId}/metrics`);
+                const data = await response.json();
+                
+                const metricsText = `Server: ${serverId}
+Port: ${data.port}
+Health: ${data.health.status}
+Memory Usage: ${data.metrics.memory_usage.toFixed(1)}%
+CPU Usage: ${data.metrics.cpu_usage.toFixed(1)}%
+Error Rate: ${(data.metrics.error_rate * 100).toFixed(2)}%
+Load Balancer: ${data.active_in_lb ? 'Active' : 'Removed'}`;
+                
+                document.getElementById('metrics-display').textContent = metricsText;
+            } catch (error) {
+                document.getElementById('metrics-display').textContent = 'Error loading metrics: ' + error.message;
+            }
+        }
+
+        function startAutoRefresh() {
+            refreshDashboard();
+            autoRefreshInterval = setInterval(() => {
+                refreshDashboard();
+            }, 2000);
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+        }
+
+        window.addEventListener('beforeunload', () => {
+            stopAutoRefresh();
+        });
+    </script>
+</body>
+</html>

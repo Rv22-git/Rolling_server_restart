@@ -1,0 +1,41 @@
+servers:
+  - id: server1
+    port: 5001
+  - id: server2
+    port: 5002
+  - id: server3
+    port: 5003
+  - id: server4
+    port: 5004
+  - id: server5
+    port: 5005
+  - id: server6
+    port: 5006
+  - id: server7
+    port: 5007
+  - id: server8
+    port: 5008
+  - id: server9
+    port: 5009
+  - id: server10
+    port: 5010
+  - id: server11
+    port: 5011
+  - id: server12
+    port: 5012
+  - id: server13
+    port: 5013
+  - id: server14
+    port: 5014
+  - id: server15
+    port: 5015
+  - id: server16
+    port: 5016
+  - id: server17
+    port: 5017
+  - id: server18
+    port: 5018
+  - id: server19
+    port: 5019
+  - id: server20
+    port: 5020

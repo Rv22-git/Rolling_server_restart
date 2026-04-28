@@ -1,0 +1,4 @@
+NUM_SERVERS = 20
+HEALTH_ENDPOINT = '/health'
+METRICS_ENDPOINT = '/metrics'
+RESTART_ENDPOINT = '/restart'

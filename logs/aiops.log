@@ -1,0 +1,46 @@
+# AIOps Rolling Restart Log2026-04-28 20:44:02,814 - INFO - Anomaly detected on server10 due to health: {'status': 'unhealthy'}
+2026-04-28 23:17:34,603 - INFO - Anomaly detected on server13 due to health: {'status': 'unhealthy'}
+2026-04-28 23:18:05,181 - INFO - Selected server server13 for restart
+2026-04-28 23:18:07,221 - WARNING - Server server13 is not safe to restart
+2026-04-28 23:19:23,605 - INFO - Anomaly detected on server4: {'cpu_usage': 51, 'error_rate': 0.10433834075523794, 'memory_usage': 61}
+2026-04-28 23:57:38,642 - INFO - Anomaly detected on server15: {'cpu_usage': 22, 'error_rate': 0.10415476988845533, 'memory_usage': 72}
+2026-04-28 23:57:46,755 - INFO - Anomaly detected on server17 due to health: {'status': 'unhealthy'}
+2026-04-28 23:57:50,822 - INFO - Anomaly detected on server18: {'cpu_usage': 35, 'error_rate': 0.11469595968038725, 'memory_usage': 72}
+2026-04-28 23:58:05,083 - INFO - Selected server server18 for restart
+2026-04-28 23:58:07,133 - INFO - Server server18 is safe to restart
+2026-04-28 23:58:07,133 - INFO - Removed server18 from load balancer
+2026-04-28 23:58:09,170 - INFO - Restarted server18
+2026-04-28 23:58:09,174 - INFO - Added server18 back to load balancer
+2026-04-28 23:58:09,174 - INFO - Restart outcome: {'server': 'server18', 'success': True, 'timestamp': 1777400889.1749105}
+2026-04-29 00:28:55,318 - INFO - Anomaly detected on server7 due to health: {'status': 'unhealthy'}
+2026-04-29 00:29:04,099 - INFO - Servers started via API
+2026-04-29 00:29:50,550 - INFO - Selected server server7 for restart
+2026-04-29 00:29:52,606 - WARNING - Server server7 is unhealthy, restart is required
+2026-04-29 00:29:52,611 - INFO - Removed server7 from load balancer
+2026-04-29 00:29:54,659 - INFO - Restarted server7
+2026-04-29 00:29:54,660 - INFO - Added server7 back to load balancer
+2026-04-29 00:29:54,662 - INFO - Restart outcome: {'server': 'server7', 'success': True, 'timestamp': 1777402794.6601398}
+2026-04-29 00:30:17,864 - INFO - Anomaly detected on server2: {'cpu_usage': -3, 'error_rate': 1.0, 'memory_usage': 100}
+2026-04-29 00:30:30,086 - INFO - Anomaly detected on server5: {'cpu_usage': 15, 'error_rate': 1.0, 'memory_usage': 100}
+2026-04-29 00:30:34,170 - INFO - Anomaly detected on server6: {'cpu_usage': 38, 'error_rate': 0.09423489887263273, 'memory_usage': 28}
+2026-04-29 00:30:38,255 - INFO - Anomaly detected on server7: {'cpu_usage': -16, 'error_rate': 0.012505385345316592, 'memory_usage': 81}
+2026-04-29 00:30:46,441 - INFO - Anomaly detected on server9 due to health: {'status': 'unhealthy'}
+2026-04-29 00:30:50,542 - INFO - Anomaly detected on server10: {'cpu_usage': 37, 'error_rate': 0.7039884715586647, 'memory_usage': 100}
+2026-04-29 00:30:54,629 - INFO - Anomaly detected on server11 due to health: {'status': 'unhealthy'}
+2026-04-29 00:30:58,714 - INFO - Anomaly detected on server12: {'cpu_usage': 1, 'error_rate': 0.12006762724485817, 'memory_usage': 84}
+2026-04-29 00:31:19,202 - INFO - Anomaly detected on server17: {'cpu_usage': -1, 'error_rate': 0.35069945589920626, 'memory_usage': 100}
+2026-04-29 00:31:49,882 - INFO - Selected server server2 for restart
+2026-04-29 00:31:51,925 - INFO - Server server2 is safe to restart
+2026-04-29 00:31:51,925 - INFO - Removed server2 from load balancer
+2026-04-29 00:31:53,982 - INFO - Restarted server2
+2026-04-29 00:31:53,983 - INFO - Added server2 back to load balancer
+2026-04-29 00:31:53,985 - INFO - Restart outcome: {'server': 'server2', 'success': True, 'timestamp': 1777402913.9833386}
+2026-04-29 00:32:21,265 - INFO - Anomaly detected on server3: {'cpu_usage': -13, 'error_rate': 0.21258236392851404, 'memory_usage': 100}
+2026-04-29 00:32:29,456 - INFO - Anomaly detected on server5 due to health: {'status': 'unhealthy'}
+2026-04-29 00:32:33,558 - INFO - Anomaly detected on server6: {'cpu_usage': 36, 'error_rate': 1.0, 'memory_usage': 100}
+2026-04-29 00:32:45,869 - INFO - Anomaly detected on server9 due to health: {'status': 'unhealthy'}
+2026-04-29 00:32:49,931 - INFO - Anomaly detected on server10: {'cpu_usage': 30, 'error_rate': 1.0, 'memory_usage': 100}
+2026-04-29 00:32:53,997 - INFO - Anomaly detected on server11 due to health: {'status': 'unhealthy'}
+2026-04-29 00:32:58,042 - INFO - Anomaly detected on server12: {'cpu_usage': 18, 'error_rate': 1.0, 'memory_usage': 100}
+2026-04-29 00:33:10,248 - INFO - Anomaly detected on server15: {'cpu_usage': 6, 'error_rate': 0.02803747695114182, 'memory_usage': 89}
+2026-04-29 00:33:18,398 - INFO - Anomaly detected on server17: {'cpu_usage': 46, 'error_rate': 1.0, 'memory_usage': 100}
